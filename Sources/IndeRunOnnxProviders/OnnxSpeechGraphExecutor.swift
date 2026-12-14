@@ -1,4 +1,5 @@
 import Foundation
+@_spi(IndeRunRuntimeSupport) import IndeRunNeuralSpeech
 import OnnxRuntimeBindings
 
 /// A loaded graph with the output names read once at load.

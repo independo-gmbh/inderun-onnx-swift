@@ -1,6 +1,7 @@
 import Foundation
 import IndeRunContracts
 import IndeRunCore
+@_spi(IndeRunRuntimeSupport) import IndeRunNeuralSpeech
 
 /// Options of an ``OnnxNeuralSpeechRuntime``.
 public struct OnnxNeuralSpeechRuntimeOptions: Sendable {
