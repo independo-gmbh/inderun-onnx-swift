@@ -1,0 +1,76 @@
+# Build, test and lint the package on macOS and on an iOS simulator.
+#
+# The build and test jobs fail while https://github.com/microsoft/onnxruntime-swift-package-manager
+# returns 404 (since 2026-11-17): SwiftPM cannot resolve this package's ONNX Runtime dependency.
+# That failure is the real state of the package and is reported as such -- no caches, no
+# `continue-on-error`. The weekly run reports when upstream resolves again.
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  schedule:
+    # Mondays 06:00 UTC.
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos:
+    name: macOS build and test
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build
+        run: swift build
+
+      - name: Test
+        run: swift test
+
+  ios-simulator:
+    name: iOS simulator test
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The device is picked by UDID rather than by name: a name alone makes xcodebuild look for it
+      # on the newest runtime only, which fails when the first iPhone listed sits on an older one.
+      - name: Run the package tests on the iOS simulator
+        run: |
+          set -euo pipefail
+          device="$(xcrun simctl list devices available --json \
+            | python3 -c "import json,sys; print(next(d['udid'] for runtime in json.load(sys.stdin)['devices'].values() for d in runtime if d['name'].startswith('iPhone')))")"
+          echo "Testing on simulator $device"
+          xcodebuild test \
+            -scheme IndeRunOnnx \
+            -destination "platform=iOS Simulator,id=$device" \
+            -derivedDataPath "$RUNNER_TEMP/dd-simulator"
+
+  lint:
+    name: SwiftLint
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install SwiftLint
+        run: brew install swiftlint
+
+      - name: Run SwiftLint
+        run: swiftlint lint --strict

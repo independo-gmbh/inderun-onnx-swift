@@ -1,0 +1,21 @@
+# SwiftLint configuration, copied from inderun's ios/IndeRun/.swiftlint.yml so both packages lint alike.
+included:
+  - Sources
+  - Tests
+excluded:
+  - .build
+
+disabled_rules:
+  - todo
+  # Structural size rules are noisy for the runtime and test files; same choice as inderun.
+  - file_length
+  - type_body_length
+  - function_body_length
+  - cyclomatic_complexity
+
+line_length:
+  warning: 140
+  error: 200
+
+identifier_name:
+  min_length: 1
