@@ -43,7 +43,7 @@ targets: [
 
 | inderun-onnx-swift | inderun |
 | --- | --- |
-| 0.1.x | 0.6.x |
+| 0.1.x | 0.7.x |
 
 ## Usage
 
