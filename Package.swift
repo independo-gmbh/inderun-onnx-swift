@@ -23,7 +23,7 @@ let inderunDependency: Package.Dependency = {
     if let localPath = Context.environment["INDERUN_LOCAL_PATH"], !localPath.isEmpty {
         return .package(path: localPath)
     }
-    return .package(url: "https://github.com/independo-gmbh/inderun.git", .upToNextMinor(from: "0.6.0"))
+    return .package(url: "https://github.com/independo-gmbh/inderun.git", .upToNextMinor(from: "0.7.0"))
 }()
 
 // SwiftPM names a path dependency after its directory, not its manifest, so a checkout that is not
